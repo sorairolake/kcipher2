@@ -22,10 +22,10 @@ all-features = true
 zeroize = ["cipher/zeroize"]
 
 [dependencies]
-cipher = { version = "0.5.1", features = ["stream-wrapper"] }
+cipher = { version = "0.5.2", features = ["stream-wrapper"] }
 
 [dev-dependencies]
-cipher = { version = "0.5.1", features = ["dev"] }
+cipher = { version = "0.5.2", features = ["dev"] }
 hex-literal = "1.1.0"
 
 [lints.clippy]
