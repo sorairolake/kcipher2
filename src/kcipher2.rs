@@ -53,26 +53,38 @@ impl KCipher2Core {
     /// The `next()` operation as defined in [RFC 7008 Section 2.3.1].
     ///
     /// [RFC 7008 Section 2.3.1]: https://datatracker.ietf.org/doc/html/rfc7008#section-2.3.1
-    fn next(&mut self, mode: Mode) {
+    const fn next(&mut self, mode: Mode) {
         let next_l1 = utils::sub_k2(self.r2.wrapping_add(self.b[4]));
         let next_r1 = utils::sub_k2(self.l2.wrapping_add(self.b[9]));
         let next_l2 = utils::sub_k2(self.l1);
         let next_r2 = utils::sub_k2(self.r1);
 
+        // TODO: use `u32::strict_cast()` when stable.
+        //
+        // - <https://github.com/rust-lang/rust/issues/157388>
         let mut feedback_a =
-            (self.a[0] << 8) ^ consts::AMUL0[usize::try_from(self.a[0] >> 24).unwrap()] ^ self.a[3];
+            (self.a[0] << 8) ^ consts::AMUL0[(self.a[0] >> 24) as usize] ^ self.a[3];
         if matches!(mode, Mode::Init) {
             feedback_a ^= utils::nlf(self.b[0], self.r2, self.r1, self.a[4]);
         }
 
         let temp1 = if (self.a[2] & 0x4000_0000) != 0 {
-            (self.b[0] << 8) ^ consts::AMUL1[usize::try_from(self.b[0] >> 24).unwrap()]
+            // TODO: use `u32::strict_cast()` when stable.
+            //
+            // - <https://github.com/rust-lang/rust/issues/157388>
+            (self.b[0] << 8) ^ consts::AMUL1[(self.b[0] >> 24) as usize]
         } else {
-            (self.b[0] << 8) ^ consts::AMUL2[usize::try_from(self.b[0] >> 24).unwrap()]
+            // TODO: use `u32::strict_cast()` when stable.
+            //
+            // - <https://github.com/rust-lang/rust/issues/157388>
+            (self.b[0] << 8) ^ consts::AMUL2[(self.b[0] >> 24) as usize]
         };
 
         let temp2 = if (self.a[2] & 0x8000_0000) != 0 {
-            (self.b[8] << 8) ^ consts::AMUL3[usize::try_from(self.b[8] >> 24).unwrap()]
+            // TODO: use `u32::strict_cast()` when stable.
+            //
+            // - <https://github.com/rust-lang/rust/issues/157388>
+            (self.b[8] << 8) ^ consts::AMUL3[(self.b[8] >> 24) as usize]
         } else {
             self.b[8]
         };
@@ -156,10 +168,13 @@ impl KCipher2Core {
     /// The `stream()` function as defined in [RFC 7008 Section 2.3.3].
     ///
     /// [RFC 7008 Section 2.3.3]: https://datatracker.ietf.org/doc/html/rfc7008#section-2.3.3
-    fn stream(&self) -> u64 {
+    const fn stream(&self) -> u64 {
         let zh = utils::nlf(self.b[10], self.l2, self.l1, self.a[0]);
         let zl = utils::nlf(self.b[0], self.r2, self.r1, self.a[4]);
-        (u64::from(zh) << u32::BITS) | u64::from(zl)
+        // TODO: use `u32::widen()` when stable.
+        //
+        // - <https://github.com/rust-lang/rust/issues/154330>
+        ((zh as u64) << u32::BITS) | (zl as u64)
     }
 }
 
